@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Zap AI — Powered by Endee</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',sans-serif;background:#0b0d14;color:#dde1f0;min-height:100vh;}
+
+/* Header */
+.header{
+  background:#10121c;
+  border-bottom:1px solid #1e2235;
+  padding:14px 28px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.header h1{font-size:1.3rem;color:#a78bfa;}
+.header p{font-size:0.78rem;color:#555;margin-top:2px;}
+.powered{font-size:0.72rem;background:#1a1c2e;border:1px solid #2a2d45;padding:4px 12px;border-radius:20px;color:#6366f1;}
+
+/* Layout */
+.layout{display:flex;min-height:calc(100vh - 56px);}
+
+/* Sidebar */
+.sidebar{
+  width:300px;min-width:300px;
+  background:#10121c;
+  border-right:1px solid #1e2235;
+  padding:20px 16px;
+  display:flex;flex-direction:column;gap:14px;
+  overflow-y:auto;
+}
+.section-label{font-size:0.7rem;color:#666;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;}
+
+.topic-input{
+  width:100%;padding:11px 14px;
+  background:#171929;border:1px solid #2a2d45;
+  border-radius:9px;color:#dde1f0;font-size:0.9rem;outline:none;
+}
+.topic-input:focus{border-color:#7c6af7;}
+
+.gen-btn{
+  width:100%;padding:12px;
+  background:linear-gradient(135deg,#7c6af7,#5b8af7);
+  border:none;border-radius:9px;
+  color:white;font-size:0.9rem;font-weight:700;cursor:pointer;
+  transition:opacity .2s;
+}
+.gen-btn:hover{opacity:.85;}
+.gen-btn:disabled{opacity:.5;cursor:not-allowed;}
+
+.status{
+  padding:9px 12px;background:#171929;
+  border:1px solid #2a2d45;border-radius:8px;
+  font-size:0.78rem;color:#888;min-height:36px;
+}
+.status.ok{border-color:#2a4a3a;color:#4ade80;}
+.status.err{border-color:#4a2a2a;color:#f87171;}
+.status.loading{color:#7c6af7;}
+
+/* Search */
+.search-box{display:flex;gap:6px;}
+.search-input{
+  flex:1;padding:9px 12px;
+  background:#171929;border:1px solid #2a2d45;
+  border-radius:8px;color:#dde1f0;font-size:0.82rem;outline:none;
+}
+.search-input:focus{border-color:#5b8af7;}
+.search-btn{
+  padding:9px 14px;background:#1e2235;
+  border:1px solid #2a2d45;border-radius:8px;
+  color:#a0a0c0;cursor:pointer;font-size:0.82rem;
+}
+.search-btn:hover{border-color:#5b8af7;color:#5b8af7;}
+
+/* History */
+.history-list{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto;}
+.hist-item{
+  padding:9px 12px;background:#171929;
+  border:1px solid #2a2d45;border-radius:8px;
+  font-size:0.8rem;color:#a0a0c0;cursor:pointer;
+  transition:border-color .15s;
+}
+.hist-item:hover{border-color:#7c6af7;color:#c4b5fd;}
+.hist-score{font-size:0.7rem;color:#5b8af7;float:right;}
+
+/* Main */
+.main{flex:1;padding:24px 28px;overflow-y:auto;display:flex;flex-direction:column;gap:20px;}
+
+/* Empty state */
+.empty{
+  flex:1;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  color:#333;gap:14px;text-align:center;
+  padding:60px 20px;
+}
+.empty h2{font-size:1.5rem;color:#444;}
+.empty p{color:#333;max-width:340px;line-height:1.6;}
+.sample-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px;}
+.s-tag{
+  padding:6px 14px;background:#171929;
+  border:1px solid #2a2d45;border-radius:20px;
+  font-size:0.8rem;color:#6366f1;cursor:pointer;
+}
+.s-tag:hover{border-color:#7c6af7;color:#a78bfa;}
+
+/* Result card */
+.result-card{
+  background:#10121c;border:1px solid #1e2235;
+  border-radius:14px;overflow:hidden;
+}
+.card-header{
+  padding:14px 20px;
+  background:linear-gradient(135deg,#1a1c30,#161829);
+  border-bottom:1px solid #1e2235;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-title{font-size:1.1rem;font-weight:700;color:#c4b5fd;}
+.card-badge{font-size:0.72rem;background:#7c6af722;color:#a78bfa;padding:3px 10px;border-radius:20px;border:1px solid #7c6af744;}
+
+/* Tabs */
+.tabs{display:flex;border-bottom:1px solid #1e2235;}
+.tab{
+  padding:11px 20px;font-size:0.85rem;font-weight:600;
+  color:#666;cursor:pointer;border-bottom:2px solid transparent;
+  transition:all .15s;
+}
+.tab.active{color:#a78bfa;border-bottom-color:#7c6af7;}
+.tab:hover{color:#a78bfa;}
+
+.tab-content{padding:20px;display:none;}
+.tab-content.active{display:block;}
+
+/* Notes */
+.notes-text{
+  font-size:0.88rem;line-height:1.85;color:#c8cce0;
+  white-space:pre-wrap;
+}
+
+/* Q&A */
+.qa-list{display:flex;flex-direction:column;gap:14px;}
+.qa-item{background:#171929;border:1px solid #2a2d45;border-radius:10px;overflow:hidden;}
+.qa-q{
+  padding:12px 16px;
+  background:#1e2040;
+  font-size:0.87rem;font-weight:600;color:#93c5fd;
+  display:flex;align-items:flex-start;gap:8px;
+}
+.qa-qnum{
+  background:#3b4fd4;color:white;
+  font-size:0.7rem;padding:2px 7px;border-radius:10px;
+  white-space:nowrap;margin-top:2px;
+}
+.qa-a{
+  padding:12px 16px;
+  font-size:0.85rem;line-height:1.7;color:#b0b8d0;
+}
+
+/* Diagram */
+.diagram-wrap{
+  display:flex;justify-content:center;
+  padding:10px;
+}
+.diagram-wrap svg{max-width:100%;height:auto;border-radius:10px;}
+
+/* Key terms highlight in notes */
+.notes-text b, .notes-text strong{color:#a78bfa;}
+
+/* Key alert box */
+.key-alert{
+  padding:12px 16px;
+  background:#2a1a1a;border:1px solid #4a2a2a;
+  border-radius:8px;font-size:0.82rem;color:#f87171;
+  margin-bottom:10px;
+}
+.key-alert a{color:#f87171;}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:#0b0d14;}
+::-webkit-scrollbar-thumb{background:#2a2d45;border-radius:3px;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>🎯 Zap AI</h1>
+    <p>AI-powered notes, Q&A, and concept diagrams for any topic</p>
+  </div>
+  <span class="powered">Powered by Endee Vector DB + Groq AI</span>
+</div>
+
+<div class="layout">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div>
+      <div class="section-label">📌 Generate New Topic</div>
+      <input class="topic-input" id="topicInput"
+        placeholder="e.g. Java OOP, Machine Learning..."
+        onkeydown="if(event.key==='Enter') generate()"/>
+    </div>
+
+    <button class="gen-btn" id="genBtn" onclick="generate()">⚡ Generate Notes + Q&A</button>
+
+    <div class="status" id="statusBox">Enter a topic and click Generate.</div>
+
+    <div id="keyAlert" style="display:none">
+      <div class="key-alert">
+        ⚠️ Groq API key not set.<br/>
+        Open <b>app.py</b> → find <b>GROQ_API_KEY</b> → paste your key.<br/>
+        Get free key at <a href="https://console.groq.com" target="_blank">console.groq.com</a>
+      </div>
+    </div>
+
+    <hr style="border-color:#1e2235;"/>
+
+    <div>
+      <div class="section-label">🔍 Search Past Notes</div>
+      <div class="search-box">
+        <input class="search-input" id="searchInput"
+          placeholder="Search saved topics..."
+          onkeydown="if(event.key==='Enter') searchNotes()"/>
+        <button class="search-btn" onclick="searchNotes()">Go</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label">📚 Recent Results</div>
+      <div class="history-list" id="historyList">
+        <div style="font-size:0.78rem;color:#444;">No saved topics yet.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main" id="mainContent">
+    <div class="empty" id="emptyState">
+      <div style="font-size:3.5rem">🎯</div>
+      <h2>Zap AI</h2>
+      <p>Enter any topic to get AI-generated short notes, interview questions & answers, and a concept diagram.</p>
+      <div class="sample-tags">
+        <span class="s-tag" onclick="quickGen('Java OOP')">Java OOP</span>
+        <span class="s-tag" onclick="quickGen('Machine Learning')">Machine Learning</span>
+        <span class="s-tag" onclick="quickGen('Data Structures')">Data Structures</span>
+        <span class="s-tag" onclick="quickGen('Python Basics')">Python Basics</span>
+        <span class="s-tag" onclick="quickGen('DBMS')">DBMS</span>
+        <span class="s-tag" onclick="quickGen('Operating Systems')">Operating Systems</span>
+        <span class="s-tag" onclick="quickGen('Computer Networks')">Computer Networks</span>
+        <span class="s-tag" onclick="quickGen('Spring Boot')">Spring Boot</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let hasKey = false;
+
+// Check API key on load
+fetch("/check_key").then(r=>r.json()).then(d=>{
+  hasKey = d.has_key;
+  if(!hasKey) document.getElementById("keyAlert").style.display="block";
+});
+
+function quickGen(topic){
+  document.getElementById("topicInput").value = topic;
+  generate();
+}
+
+async function generate(){
+  const topic = document.getElementById("topicInput").value.trim();
+  if(!topic){ setStatus("err","Please enter a topic!"); return; }
+
+  const btn = document.getElementById("genBtn");
+  btn.disabled = true;
+  setStatus("loading", `⚡ Generating notes for "${topic}"...`);
+
+  // Remove empty state
+  document.getElementById("emptyState")?.remove();
+
+  try{
+    const res = await fetch("/generate",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({topic})
+    });
+    const data = await res.json();
+
+    if(data.error){
+      setStatus("err", data.error);
+      btn.disabled = false;
+      return;
+    }
+
+    setStatus("ok", `✅ Generated & saved notes for "${topic}"`);
+    renderResult(data);
+    document.getElementById("topicInput").value = "";
+  } catch(e){
+    setStatus("err","Connection error. Is the app running?");
+  }
+  btn.disabled = false;
+}
+
+async function searchNotes(){
+  const q = document.getElementById("searchInput").value.trim();
+  if(!q) return;
+
+  setStatus("loading","🔍 Searching Endee...");
+  const res = await fetch("/search",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({query:q})
+  });
+  const data = await res.json();
+
+  if(!data.results || data.results.length===0){
+    setStatus("err","No saved notes found. Generate some first!");
+    return;
+  }
+
+  setStatus("ok",`Found ${data.results.length} saved topic(s)`);
+  updateHistory(data.results);
+
+  // Show first result
+  document.getElementById("emptyState")?.remove();
+  renderResult(data.results[0]);
+}
+
+function renderResult(data){
+  const main = document.getElementById("mainContent");
+
+  // Parse Q&A
+  const qaItems = parseQA(data.qa || "");
+
+  const id = "card_"+Date.now();
+  const html = `
+  <div class="result-card" id="${id}">
+    <div class="card-header">
+      <span class="card-title">📖 ${esc(data.topic)}</span>
+      <span class="card-badge">Saved in Endee ✅</span>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('${id}','notes',this)">📝 Notes</div>
+      <div class="tab" onclick="switchTab('${id}','qa',this)">❓ Interview Q&A</div>
+      <div class="tab" onclick="switchTab('${id}','diagram',this)">🖼️ Diagram</div>
+    </div>
+    <div class="tab-content active" id="${id}_notes">
+      <div class="notes-text">${esc(data.notes||"")}</div>
+    </div>
+    <div class="tab-content" id="${id}_qa">
+      <div class="qa-list">${qaItems}</div>
+    </div>
+    <div class="tab-content" id="${id}_diagram">
+      <div class="diagram-wrap">${data.diagram_svg||""}</div>
+    </div>
+  </div>`;
+
+  // Prepend to main
+  const emptyEl = document.getElementById("emptyState");
+  if(emptyEl) emptyEl.remove();
+  main.insertAdjacentHTML("afterbegin", html);
+  main.scrollTop = 0;
+}
+
+function parseQA(text){
+  const lines = text.split("\n");
+  let html = "";
+  let curQ = "", curA = "";
+  let qNum = 0;
+
+  function flush(){
+    if(curQ){
+      qNum++;
+      html += `<div class="qa-item">
+        <div class="qa-q"><span class="qa-qnum">Q${qNum}</span>${esc(curQ)}</div>
+        <div class="qa-a">${esc(curA.trim())}</div>
+      </div>`;
+      curQ=""; curA="";
+    }
+  }
+
+  for(const line of lines){
+    const trimmed = line.trim();
+    if(/^Q\d+[:\.]/.test(trimmed)){
+      flush();
+      curQ = trimmed.replace(/^Q\d+[:\.\s]+/,"");
+    } else if(/^A\d+[:\.]/.test(trimmed)){
+      curA = trimmed.replace(/^A\d+[:\.\s]+/,"");
+    } else if(curA && trimmed){
+      curA += " " + trimmed;
+    }
+  }
+  flush();
+
+  return html || `<div class="qa-a">${esc(text)}</div>`;
+}
+
+function updateHistory(results){
+  const list = document.getElementById("historyList");
+  list.innerHTML = results.map(r=>`
+    <div class="hist-item" onclick='renderResult(${JSON.stringify(r).replace(/'/g,"&#39;")})'>
+      ${esc(r.topic)}
+      <span class="hist-score">${(r.score*100).toFixed(0)}%</span>
+    </div>`).join("");
+}
+
+function switchTab(cardId, tab, el){
+  // Hide all
+  ["notes","qa","diagram"].forEach(t=>{
+    const el2 = document.getElementById(`${cardId}_${t}`);
+    if(el2) el2.classList.remove("active");
+  });
+  // Deactivate tabs
+  el.closest(".result-card").querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  // Show selected
+  document.getElementById(`${cardId}_${tab}`)?.classList.add("active");
+  el.classList.add("active");
+}
+
+function setStatus(type, msg){
+  const el = document.getElementById("statusBox");
+  el.className = "status " + type;
+  el.textContent = msg;
+}
+
+function esc(t){
+  return (t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+</script>
+</body>
+</html>
